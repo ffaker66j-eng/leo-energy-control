@@ -1,0 +1,65 @@
+# ==============================================================================
+# Research Project .gitignore for leo_energy_ctrl (Python / PyTorch / SB3 / LLM)
+# ==============================================================================
+
+# --- Python byte-compiled / caches ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# --- Virtual environments ---
+.venv/
+venv/
+env/
+.conda/
+
+# --- IDEs & editors (PyCharm, VS Code, Jupyter) ---
+.idea/
+.vscode/
+*.swp
+*.swo
+.ipynb_checkpoints/
+
+# --- OS metadata ---
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- RL / DL checkpoints, large weights, and training logs (Phase 2 & 3) ---
+checkpoints/
+models/
+saved_models/
+logs/
+runs/
+tb_logs/
+wandb/
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.safetensors
+*.zip
+*.tar.gz
+*.h5
+*.npz
+events.out.tfevents.*
+
+# --- Secrets & API keys (Phase 3 LLM Agents) ---
+.env
+.env.local
+*.key
+api_keys.json
+secrets.yaml
+
+# --- Temporary scratch / debug outputs ---
+tmp/
+temp/
+*.log
+*.tmp

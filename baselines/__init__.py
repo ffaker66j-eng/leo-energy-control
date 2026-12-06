@@ -1,6 +1,7 @@
-"""Zero-training baseline controllers across 3 classical methodological families."""
+"""Baseline controllers across 4 methodological families (Heuristic, Oracle, Lyapunov, DRL)."""
 
 from .base import BasePolicy
+from .drl_policies import SB3DRLPolicy
 from .heuristic import ElevThresholdPolicy, GreedyPolicy
 from .lyapunov import LyapunovDPPPolicy
 from .oracle import WaterFillingOraclePolicy
@@ -11,4 +12,5 @@ __all__ = [
     "ElevThresholdPolicy",
     "WaterFillingOraclePolicy",
     "LyapunovDPPPolicy",
+    "SB3DRLPolicy",
 ]

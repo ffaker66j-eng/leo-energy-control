@@ -1,6 +1,12 @@
-# LEO Satellite-Ground Downlink Energy-Saving Control (`leo_energy_ctrl`)
+# LEO Satellite-Ground Downlink System Energy Efficiency & Architectural Lightweight Collaboration (`leo_energy_ctrl`)
 
-Research codebase for **LEO satellite-ground downlink energy-efficient control and LLM/lightweight collaborative decision-making**, strictly built on the **"4 Hard Bones + 7 Core Formulas"** benchmark specification (`../基础模型_精简定稿.md`).
+Research codebase for **System Energy Efficiency (EE, Mbit/J) Optimization and Event-Triggered Architectural Lightweight Large-Small Model Collaboration in LEO Satellite-Ground Downlinks**, strictly aligned with `../基础模型_精简定稿.md`.
+
+## Core Research Positioning
+* **Primary Objective (What)**: Maximize **System Energy Efficiency** accounting for both RF communication energy and onboard decision-computation overhead:
+  $$\eta_{\text{EE}} = \frac{\sum_{t=1}^{T} B_{\text{sent}}(t)}{\sum_{t=1}^{T} \bigl(E_{\text{comm}}(t) + E_{\text{ctrl}}(t)\bigr)} \quad (\text{Mbit/J})$$
+  subject to battery DoD safety ($E_{\text{bat}}(t) \ge E_{\text{bat}}^{\min}$) and pass SLA delivery constraints.
+* **Core Methodology (How)**: **Architectural Lightweighting** via event-triggered large-small model collaboration — freezing a near-Oracle lightweight DRL executor (`PPO`, `[128, 128]` MLP, $0.025\,\text{J/slot}$) for nominal slots and triggering a heavy LLM/cognitive planner ($30\,\text{J}$, $1.5\,\text{s}$) only upon out-of-distribution (OOD) anomalies, battery-feasibility conflicts, or semantic mission shifts.
 
 ## Directory Structure
 
@@ -10,7 +16,7 @@ leo_energy_ctrl/
 │   └── default_config.py        # Immutable dataclass aligned 1-to-1 with Sec. 3 parameters
 ├── envs/
 │   ├── env.py                   # FROZEN Gymnasium-compatible LEO pass environment (Formulas 1–7)
-│   └── drl_wrapper.py           # External Phase 2 DRL wrapper (1D dead-zone action, domain rand., shaping)
+│   └── drl_wrapper.py           # External Phase 2 DRL wrapper (1D dead-zone + P_min=3.5W + PBRS)
 ├── baselines/
 │   ├── base.py                  # Unified BasePolicy interface
 │   ├── heuristic.py             # Family 1: GreedyPolicy & ElevThresholdPolicy (ElevBest)
@@ -18,13 +24,13 @@ leo_energy_ctrl/
 │   ├── lyapunov.py              # Family 3: LyapunovDPPPolicy (Causal online Drift-Plus-Penalty)
 │   └── drl_policies.py          # Family 4: SB3DRLPolicy adapter for frozen PPO & SAC checkpoints
 ├── agents/
-│   └── agent_hook.py            # Reserved Phase 3 LLM + lightweight DRL collaborative hook
+│   └── agent_hook.py            # Phase 3 event-triggered large-small collaborative control shell
 ├── utils/
-│   ├── metrics.py               # Episode trajectory recorder & SLA/battery safety evaluator
+│   ├── metrics.py               # Unified rollout evaluator (System EE, E_comm, SLA, DoD, heavy calls)
 │   ├── plotting.py              # Phase 1 IEEE verification figure generator
-│   └── plotting_phase2.py       # Phase 2 6-method comparison vector PDF figure generator
+│   └── plotting_phase2.py       # Phase 2 6-method System EE & energy vector PDF figure generator
 ├── scripts/
-│   ├── run_phase1_verify.py     # Phase 1 physical benchmark verification script
+│   ├── run_phase1_verify.py     # Phase 1 physical benchmark & System EE verification script
 │   ├── train_phase2_drl.py      # Phase 2 SB3 PPO & SAC domain-randomized training script
 │   └── run_phase2_benchmark.py  # Phase 2 unified 6-policy evaluation & vector PDF export script
 └── results/
@@ -41,9 +47,9 @@ leo_energy_ctrl/
 
 ### Phase 2: Lightweight DRL Training & 6-Method Unified Benchmark
 ```powershell
-# 1. Train standard SB3 PPO & SAC with multi-load & sunlight/eclipse battery randomization
+# 1. Train standard SB3 PPO & SAC (220k timesteps each, randomized load & sunlight/eclipse battery)
 $env:OMP_NUM_THREADS="1"; & "D:\Anaconda\envs\deeplearning\python.exe" scripts/train_phase2_drl.py
 
-# 2. Run unified 6-policy evaluation and export vector PDFs
+# 2. Run unified 6-policy evaluation (System EE + Energy + Eclipse Safety) and export vector PDFs
 $env:OMP_NUM_THREADS="1"; & "D:\Anaconda\envs\deeplearning\python.exe" scripts/run_phase2_benchmark.py
 ```

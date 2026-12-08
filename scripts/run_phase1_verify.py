@@ -50,7 +50,7 @@ def verify_gym_interface() -> None:
         assert obs.shape == (8,) and obs.dtype == np.float32, f"Unexpected obs: {obs}"
         assert env.observation_space.contains(obs), f"Initial obs out of bounds: {obs}"
 
-        sample_act = env.action_space.sample(np.random.default_rng(0))
+        sample_act = env.action_space.sample()
         assert env.action_space.contains(sample_act), "Sampled action out of action_space"
         next_obs, reward, terminated, truncated, step_info = env.step(sample_act)
         assert next_obs.shape == (8,) and isinstance(reward, float)
@@ -106,13 +106,16 @@ def main() -> None:
                     "d_req_gb": f"{res.d_req_gb:.3f}",
                     "policy": res.policy_name,
                     "e_comm_kj": f"{res.e_comm_kj:.4f}",
+                    "e_ctrl_kj": f"{res.e_ctrl_kj:.4f}",
                     "e_total_kj": f"{res.e_total_kj:.4f}",
+                    "system_ee_mbit_j": f"{res.system_ee_mbit_j:.4f}",
                     "delivery_pct": f"{res.delivery_ratio * 100.0:.2f}",
                     "sla_met": res.sla_met,
                     "min_e_bat_kj": f"{res.min_e_bat_kj:.3f}",
                     "battery_violated": res.battery_violated,
                     "active_slots": res.active_slots,
                     "avg_active_power_w": f"{res.avg_active_power_w:.2f}",
+                    "heavy_calls": res.heavy_calls,
                 }
             )
 
@@ -164,13 +167,16 @@ def main() -> None:
                     "d_req_gb": f"{res_e.d_req_gb:.3f}",
                     "policy": res_e.policy_name,
                     "e_comm_kj": f"{res_e.e_comm_kj:.4f}",
+                    "e_ctrl_kj": f"{res_e.e_ctrl_kj:.4f}",
                     "e_total_kj": f"{res_e.e_total_kj:.4f}",
+                    "system_ee_mbit_j": f"{res_e.system_ee_mbit_j:.4f}",
                     "delivery_pct": f"{res_e.delivery_ratio * 100.0:.2f}",
                     "sla_met": res_e.sla_met,
                     "min_e_bat_kj": f"{res_e.min_e_bat_kj:.3f}",
                     "battery_violated": res_e.battery_violated,
                     "active_slots": res_e.active_slots,
                     "avg_active_power_w": f"{res_e.avg_active_power_w:.2f}",
+                    "heavy_calls": res_e.heavy_calls,
                 }
             )
 

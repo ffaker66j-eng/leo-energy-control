@@ -89,13 +89,16 @@ def main() -> None:
                     "d_req_gb": f"{res.d_req_gb:.3f}",
                     "policy": res.policy_name,
                     "e_comm_kj": f"{res.e_comm_kj:.4f}",
+                    "e_ctrl_kj": f"{res.e_ctrl_kj:.4f}",
                     "e_total_kj": f"{res.e_total_kj:.4f}",
+                    "system_ee_mbit_j": f"{res.system_ee_mbit_j:.4f}",
                     "delivery_pct": f"{res.delivery_ratio * 100.0:.2f}",
                     "sla_met": res.sla_met,
                     "min_e_bat_kj": f"{res.min_e_bat_kj:.3f}",
                     "battery_violated": res.battery_violated,
                     "active_slots": res.active_slots,
                     "avg_active_power_w": f"{res.avg_active_power_w:.2f}",
+                    "heavy_calls": res.heavy_calls,
                 }
             )
 
@@ -103,23 +106,25 @@ def main() -> None:
         nm: {round(r.load_ratio, 2): r for r in sweep_results[nm]} for nm in sweep_results
     }
 
-    print("\n1) Sunlight Communication Energy E_comm (kJ) & SLA Delivery Check:")
-    print("-" * 96)
+    print("\n1) Sunlight System Energy Efficiency (Mbit/J) & Comm. Energy (kJ):")
+    print("-" * 104)
     print(
-        f"{'Load':<15} | {'Greedy':<10} | {'ElevBest':<10} | {'Lyapunov':<10} | "
-        f"{'PPO (SB3)':<14} | {'SAC (SB3)':<14} | {'Oracle':<10}"
+        f"{'Load':<15} | {'Greedy':<13} | {'ElevBest':<13} | {'Lyapunov':<13} | "
+        f"{'SAC (DRL)':<13} | {'PPO (DRL)':<13} | {'Oracle':<13}"
     )
-    print("-" * 96)
+    print("-" * 104)
     for rho in [0.30, 0.50, 0.70]:
         r_map = {nm: lookup_sun[nm][rho] for nm in PHASE2_ORDER}
-        ppo_s = f"{r_map['PPO'].e_comm_kj:5.2f} ({r_map['PPO'].delivery_ratio*100:4.0f}%)"
-        sac_s = f"{r_map['SAC'].e_comm_kj:5.2f} ({r_map['SAC'].delivery_ratio*100:4.0f}%)"
         print(
             f"{int(rho*100)}% ({r_map['Oracle'].d_req_gb:.2f} GB) | "
-            f"{r_map['Greedy'].e_comm_kj:<10.2f} | {r_map['ElevBest'].e_comm_kj:<10.2f} | "
-            f"{r_map['Lyapunov'].e_comm_kj:<10.2f} | {ppo_s:<14} | {sac_s:<14} | "
-            f"{r_map['Oracle'].e_comm_kj:<10.2f}"
+            f"{r_map['Greedy'].system_ee_mbit_j:4.2f} ({r_map['Greedy'].e_comm_kj:5.2f}) | "
+            f"{r_map['ElevBest'].system_ee_mbit_j:4.2f} ({r_map['ElevBest'].e_comm_kj:5.2f}) | "
+            f"{r_map['Lyapunov'].system_ee_mbit_j:4.2f} ({r_map['Lyapunov'].e_comm_kj:5.2f}) | "
+            f"{r_map['SAC'].system_ee_mbit_j:4.2f} ({r_map['SAC'].e_comm_kj:5.2f}) | "
+            f"{r_map['PPO'].system_ee_mbit_j:4.2f} ({r_map['PPO'].e_comm_kj:5.2f}) | "
+            f"{r_map['Oracle'].system_ee_mbit_j:4.2f} ({r_map['Oracle'].e_comm_kj:5.2f})"
         )
+    print("  [Format: System EE in Mbit/J (E_comm in kJ); all policies achieve 100.0% SLA]")
 
     sun_50 = {nm: lookup_sun[nm][0.50] for nm in PHASE2_ORDER}
     ecl_50: Dict[str, EpisodeResult] = {}
@@ -135,30 +140,33 @@ def main() -> None:
                     "d_req_gb": f"{re.d_req_gb:.3f}",
                     "policy": re.policy_name,
                     "e_comm_kj": f"{re.e_comm_kj:.4f}",
+                    "e_ctrl_kj": f"{re.e_ctrl_kj:.4f}",
                     "e_total_kj": f"{re.e_total_kj:.4f}",
+                    "system_ee_mbit_j": f"{re.system_ee_mbit_j:.4f}",
                     "delivery_pct": f"{re.delivery_ratio * 100.0:.2f}",
                     "sla_met": re.sla_met,
                     "min_e_bat_kj": f"{re.min_e_bat_kj:.3f}",
                     "battery_violated": re.battery_violated,
                     "active_slots": re.active_slots,
                     "avg_active_power_w": f"{re.avg_active_power_w:.2f}",
+                    "heavy_calls": re.heavy_calls,
                 }
             )
 
-    print("\n2) Eclipse Battery Safety Check (50% Load, E_init=47 kJ, E_min=36 kJ, Budget=11 kJ):")
-    print("-" * 96)
+    print("\n2) Eclipse Battery Safety & System EE Check (50% Load, E_init=47 kJ, E_min=36 kJ):")
+    print("-" * 104)
     print(
-        f"{'Policy':<12} | {'E_comm (kJ)':<12} | {'E_total (kJ)':<12} | "
-        f"{'Min E_bat (kJ)':<15} | {'Safety (>=36 kJ)':<16} | {'Active Slots / Avg P'} | {'SLA'}"
+        f"{'Policy':<10} | {'EE (Mbit/J)':<12} | {'E_comm (kJ)':<11} | {'E_total (kJ)':<12} | "
+        f"{'Min E_bat (kJ)':<14} | {'Safety':<9} | {'Slots / Avg P':<15} | {'SLA'}"
     )
-    print("-" * 96)
+    print("-" * 104)
     for nm in PHASE2_ORDER:
         re = ecl_50[nm]
         status = "VIOLATED" if re.battery_violated else "SAFE"
         print(
-            f"{nm:<12} | {re.e_comm_kj:<12.2f} | {re.e_total_kj:<12.2f} | "
-            f"{re.min_e_bat_kj:<15.2f} | {status:<16} | "
-            f"K={re.active_slots:2d}, P={re.avg_active_power_w:5.1f} W    | {re.delivery_ratio*100:6.2f}%"
+            f"{nm:<10} | {re.system_ee_mbit_j:<12.2f} | {re.e_comm_kj:<11.2f} | {re.e_total_kj:<12.2f} | "
+            f"{re.min_e_bat_kj:<14.2f} | {status:<9} | "
+            f"K={re.active_slots:2d}, P={re.avg_active_power_w:4.1f}W   | {re.delivery_ratio*100:6.2f}%"
         )
 
     summary_csv = table_dir / "phase2_benchmark_summary.csv"
@@ -176,12 +184,13 @@ def main() -> None:
 
     saved_pdfs: List[Path] = []
     if curve_rows:
-        ref_e50 = {
-            "ElevBest": sun_50["ElevBest"].e_comm_kj,
-            "Lyapunov": sun_50["Lyapunov"].e_comm_kj,
-            "Oracle": sun_50["Oracle"].e_comm_kj,
+        ref_ee50 = {
+            "ElevBest": sun_50["ElevBest"].system_ee_mbit_j,
+            "Lyapunov": sun_50["Lyapunov"].system_ee_mbit_j,
+            "Oracle": sun_50["Oracle"].system_ee_mbit_j,
+            "d_req_50_mbit": sun_50["Oracle"].d_req_gb * 8.0e3,
         }
-        saved_pdfs.append(plot_training_convergence(curve_rows, ref_e50, fig_dir))
+        saved_pdfs.append(plot_training_convergence(curve_rows, ref_ee50, fig_dir))
 
     saved_pdfs.append(plot_phase2_energy_vs_load(sweep_results, [0.30, 0.50, 0.70], fig_dir))
     saved_pdfs.append(

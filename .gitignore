@@ -63,3 +63,4 @@ tmp/
 temp/
 *.log
 *.tmp
+results/
